@@ -6,6 +6,10 @@ import { digest, regularPath } from "./common.js";
 import { execute } from "./process.js";
 
 const CHECKSUMS = {
+  "0.5.0-aarch64-unknown-linux-gnu":
+    "fa610ad6f8cdeadfc8f843c9e7f23f4a6218618b8d8bad3f37d4ebc82d26b10a",
+  "0.5.0-x86_64-unknown-linux-gnu":
+    "cbfc43ffdef1a3ceb7b50db2b3e734f3ecd5e8a87771197ed736c556448524df",
   "0.4.0-aarch64-unknown-linux-gnu":
     "c681f900e70f87705c067c7af5f6e256996783d5b281c71797e1fcffe2a84035",
   "0.4.0-x86_64-unknown-linux-gnu":
