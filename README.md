@@ -13,8 +13,8 @@ rendering had write access. Rendering therefore runs in a read-only PR job witho
 Reporting runs separately on a fresh runner with trusted code and write access, without checking out
 or executing PR code.
 
-Both actions target GitHub.com and Ubuntu 24.04 GitHub-hosted runners, on x64 or ARM64. Use `@v2`
-for compatible updates or `@v2.0.0` for this release. For an immutable dependency, pin both actions
+Both actions target GitHub.com and Ubuntu 24.04 GitHub-hosted runners, on x64 or ARM64. Use `@v3`
+for compatible updates or `@v3.0.0` for this release. For an immutable dependency, pin both actions
 to the full commit SHA shown on the release page.
 
 - [Rendering inputs](#rendering-inputs) and [outputs](#rendering-outputs)
@@ -41,8 +41,8 @@ results to the PR comment.
 | `formats`              | `gif,png`         | Comma-separated preview formats: `gif`, `png`, `webp`, `mp4`, `webm`.                |
 | `extra-outputs`        | Empty             | Newline-separated globs for additional media, relative to the working directory.     |
 | `binary`               | Empty             | Local executable path; overrides release version and checksum.                       |
-| `version`              | `0.4.0`           | Release version; ignored when `binary` is set.                                       |
-| `sha256`               | Bundled for 0.4.0 | Release archive digest; ignored when `binary` is set.                                |
+| `version`              | `0.5.0`           | Release version; ignored when `binary` is set.                                       |
+| `sha256`               | Bundled for 0.5.0 | Release archive digest; ignored when `binary` is set.                                |
 | `install-dependencies` | `true`            | Download DejaVu, Noto and Noto Sans CJK fonts, and install ffmpeg for video formats. |
 | `timeout-seconds`      | `120`             | Time limit for each tape; 1–1800.                                                    |
 | `retention-days`       | `14`              | Requested retention, 1–90 days, capped by repository policy.                         |
@@ -120,7 +120,7 @@ jobs:
         with:
           persist-credentials: false
       # Install your application's toolchain and build it here.
-      - uses: joshka/betamax-action@v2
+      - uses: joshka/betamax-action@v3
         with:
           tapes: demos/**/*.tape
           formats: gif,png,webp
@@ -154,7 +154,7 @@ jobs:
       actions: read
       pull-requests: write
     steps:
-      - uses: joshka/betamax-action/report@v2
+      - uses: joshka/betamax-action/report@v3
         with:
           workflow: betamax.yml
 ```
@@ -231,7 +231,7 @@ all jobs refreshes every preview together.
 `binary` selects an executable built or installed before the render step:
 
 ```yaml
-- uses: joshka/betamax-action@v2
+- uses: joshka/betamax-action@v3
   with:
     binary: target/debug/betamax
     tapes: demos/**/*.tape
