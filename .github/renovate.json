@@ -1,0 +1,6 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Replaces the default ignored paths, which include examples",
+  "extends": ["github>joshka/renovate-config"],
+  "ignorePaths": ["dist/**"]
+}
