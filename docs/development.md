@@ -158,7 +158,7 @@ When the reporter needs to accept a new artifact name or format:
 
 Review `package.json` and `package-lock.json` together. Run `npm ci --ignore-scripts`, tests, lint
 and `npm audit`, then rebuild `dist/`. The `smol-toml` override addresses the Markdown linter's
-transitive parser vulnerability; check the upstream dependency before removing it. Dependabot groups
+transitive parser vulnerability; check the upstream dependency before removing it. Renovate groups
 routine npm and Actions updates with a seven-day cooldown. Workflow actions use full commit SHAs.
 
 To change the default Betamax release:
