@@ -163,6 +163,11 @@ removing either. Each is also a direct dependency, because `npm install minimatc
 Renovate runs, fails when the override is a separate version range. Renovate groups routine npm and
 Actions updates with a seven-day cooldown. Workflow actions use full commit SHAs.
 
+Renovate cannot run the build, so `.github/workflows/renovate-dist.yml` rebuilds `dist/` on its npm
+pull requests, pushes the result and starts the checks. The job that installs dependencies has a
+read-only token; keep it separate from the job that pushes. Other pull requests still need a manual
+rebuild.
+
 To change the default Betamax release:
 
 1. Download the x64 and ARM64 archives for the exact release. Compare archive hashes with the
