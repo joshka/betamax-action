@@ -157,9 +157,11 @@ When the reporter needs to accept a new artifact name or format:
 ## Dependencies and Betamax releases
 
 Review `package.json` and `package-lock.json` together. Run `npm ci --ignore-scripts`, tests, lint
-and `npm audit`, then rebuild `dist/`. The `smol-toml` override addresses the Markdown linter's
-transitive parser vulnerability; check the upstream dependency before removing it. Renovate groups
-routine npm and Actions updates with a seven-day cooldown. Workflow actions use full commit SHAs.
+and `npm audit`, then rebuild `dist/`. The `glob` and `minimatch` overrides replace vulnerable
+versions that `@actions/artifact` pulls in through `archiver`; check `npm audit` without them before
+removing either. Each is also a direct dependency, because `npm install minimatch@<version>`, which
+Renovate runs, fails when the override is a separate version range. Renovate groups routine npm and
+Actions updates with a seven-day cooldown. Workflow actions use full commit SHAs.
 
 To change the default Betamax release:
 
