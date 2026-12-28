@@ -3,6 +3,7 @@ import os from "node:os";
 import { constants } from "node:fs";
 import path from "node:path";
 import { digest, regularPath } from "./common.js";
+import { download } from "./download.js";
 import { execute } from "./process.js";
 
 const CHECKSUMS = {
@@ -52,7 +53,7 @@ export async function prepareBinary({
 }) {
   const executable = binary
     ? await localBinary(root, binary)
-    : await installRelease(directory, version, checksum);
+    : await installRelease(directory, version, checksum, info);
   if (dependencies) {
     await installFfmpeg(directory, formats, info, addPath, ffmpeg);
     await installFonts(fontDirectory, fonts, info);
@@ -73,7 +74,7 @@ async function localBinary(root, candidate) {
   }
 }
 
-async function installRelease(directory, version, checksum) {
+async function installRelease(directory, version, checksum, info) {
   if (process.platform !== "linux" || !["x64", "arm64"].includes(process.arch)) {
     throw new Error("The action supports Ubuntu x64 and ARM64 runners");
   }
@@ -85,9 +86,7 @@ async function installRelease(directory, version, checksum) {
     throw new Error("This version requires an explicit sha256 archive checksum");
   const name = `betamax-${version}-${target}.tgz`;
   const url = `https://github.com/joshka/betamax/releases/download/betamax-v${version}/${name}`;
-  const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-  if (!response.ok) throw new Error(`Betamax download failed (HTTP ${response.status})`);
-  const bytes = Buffer.from(await response.arrayBuffer());
+  const bytes = await download(url, { label: "Betamax", timeout: 60_000, info });
   if (digest(bytes) !== expected) throw new Error("Betamax archive checksum mismatch");
   await mkdir(directory, { recursive: true });
   const archive = path.join(directory, name);
@@ -171,9 +170,7 @@ async function installFonts(directory, fonts, info) {
       // Not installed yet.
     }
     info(`Downloading ${name}`);
-    const response = await fetch(url, { signal: AbortSignal.timeout(120_000) });
-    if (!response.ok) throw new Error(`Font download failed for ${name} (HTTP ${response.status})`);
-    const bytes = Buffer.from(await response.arrayBuffer());
+    const bytes = await download(url, { label: `Font ${name}`, timeout: 120_000, info });
     if (digest(bytes) !== sha256) throw new Error(`Font checksum mismatch for ${name}`);
     if (!deb) {
       await writeFile(target, bytes);
@@ -199,9 +196,7 @@ async function installFfmpeg(directory, formats, info, addPath, build = FFMPEG[p
   if (!build) throw new Error("ffmpeg is available only for x64 and ARM64 runners");
   const { name, sha256, url = `${FFMPEG_RELEASE}/${name}.tar.xz` } = build;
   info(`Downloading ${name}`);
-  const response = await fetch(url, { signal: AbortSignal.timeout(180_000) });
-  if (!response.ok) throw new Error(`ffmpeg download failed (HTTP ${response.status})`);
-  const bytes = Buffer.from(await response.arrayBuffer());
+  const bytes = await download(url, { label: "ffmpeg", timeout: 180_000, info });
   if (digest(bytes) !== sha256) throw new Error("ffmpeg archive checksum mismatch");
   await mkdir(directory, { recursive: true });
   const archive = path.join(directory, `${name}.tar.xz`);

@@ -95492,6 +95492,32 @@ import os7 from "node:os";
 import { constants as constants3 } from "node:fs";
 import path6 from "node:path";
 
+// src/download.js
+import { setTimeout as sleep } from "node:timers/promises";
+var RETRY_DELAYS = [2e3, 5e3, 15e3];
+async function download(url2, { label, timeout, info: info2 = () => {
+}, delays = RETRY_DELAYS }) {
+  for (let attempt = 0; ; attempt++) {
+    let failure;
+    let cause;
+    try {
+      const response = await fetch(url2, { signal: AbortSignal.timeout(timeout) });
+      if (response.ok) return Buffer.from(await response.arrayBuffer());
+      await response.body?.cancel();
+      failure = `HTTP ${response.status}`;
+      if (response.status < 500 && ![408, 429].includes(response.status)) attempt = delays.length;
+    } catch (error2) {
+      failure = error2.cause?.code ?? error2.message;
+      cause = error2;
+    }
+    if (attempt >= delays.length)
+      throw new Error(`${label} download failed (${failure})`, { cause });
+    const delay4 = Math.round(delays[attempt] * (0.5 + Math.random()));
+    info2(`${label} download failed (${failure}); retrying in ${(delay4 / 1e3).toFixed(1)}s`);
+    await sleep(delay4);
+  }
+}
+
 // src/process.js
 import { spawn } from "node:child_process";
 import { createWriteStream as createWriteStream2 } from "node:fs";
@@ -95584,7 +95610,7 @@ async function prepareBinary({
   info: info2 = () => {
   }
 }) {
-  const executable = binary ? await localBinary(root, binary) : await installRelease(directory, version3, checksum);
+  const executable = binary ? await localBinary(root, binary) : await installRelease(directory, version3, checksum, info2);
   if (dependencies) {
     await installFfmpeg(directory, formats, info2, addPath2, ffmpeg);
     await installFonts(fontDirectory, fonts, info2);
@@ -95603,7 +95629,7 @@ async function localBinary(root, candidate) {
     );
   }
 }
-async function installRelease(directory, version3, checksum) {
+async function installRelease(directory, version3, checksum, info2) {
   if (process.platform !== "linux" || !["x64", "arm64"].includes(process.arch)) {
     throw new Error("The action supports Ubuntu x64 and ARM64 runners");
   }
@@ -95615,9 +95641,7 @@ async function installRelease(directory, version3, checksum) {
     throw new Error("This version requires an explicit sha256 archive checksum");
   const name = `betamax-${version3}-${target}.tgz`;
   const url2 = `https://github.com/joshka/betamax/releases/download/betamax-v${version3}/${name}`;
-  const response = await fetch(url2, { signal: AbortSignal.timeout(6e4) });
-  if (!response.ok) throw new Error(`Betamax download failed (HTTP ${response.status})`);
-  const bytes = Buffer.from(await response.arrayBuffer());
+  const bytes = await download(url2, { label: "Betamax", timeout: 6e4, info: info2 });
   if (digest(bytes) !== expected) throw new Error("Betamax archive checksum mismatch");
   await mkdir2(directory, { recursive: true });
   const archive = path6.join(directory, name);
@@ -95685,9 +95709,7 @@ async function installFonts(directory, fonts, info2) {
     } catch {
     }
     info2(`Downloading ${name}`);
-    const response = await fetch(url2, { signal: AbortSignal.timeout(12e4) });
-    if (!response.ok) throw new Error(`Font download failed for ${name} (HTTP ${response.status})`);
-    const bytes = Buffer.from(await response.arrayBuffer());
+    const bytes = await download(url2, { label: `Font ${name}`, timeout: 12e4, info: info2 });
     if (digest(bytes) !== sha256) throw new Error(`Font checksum mismatch for ${name}`);
     if (!deb) {
       await writeFile2(target, bytes);
@@ -95712,9 +95734,7 @@ async function installFfmpeg(directory, formats, info2, addPath2, build = FFMPEG
   if (!build) throw new Error("ffmpeg is available only for x64 and ARM64 runners");
   const { name, sha256, url: url2 = `${FFMPEG_RELEASE}/${name}.tar.xz` } = build;
   info2(`Downloading ${name}`);
-  const response = await fetch(url2, { signal: AbortSignal.timeout(18e4) });
-  if (!response.ok) throw new Error(`ffmpeg download failed (HTTP ${response.status})`);
-  const bytes = Buffer.from(await response.arrayBuffer());
+  const bytes = await download(url2, { label: "ffmpeg", timeout: 18e4, info: info2 });
   if (digest(bytes) !== sha256) throw new Error("ffmpeg archive checksum mismatch");
   await mkdir2(directory, { recursive: true });
   const archive = path6.join(directory, `${name}.tar.xz`);
