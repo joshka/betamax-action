@@ -41,13 +41,28 @@ test("network errors, server errors and interrupted bodies are retried", async (
   }
 });
 
-test("retries stop after three attempts and report the last failure", async (t) => {
+test("retries stop after the last delay and report the last failure", async (t) => {
   const failures = [1, 2, 3].map(
     () => new TypeError("fetch failed", { cause: { code: "ENOTFOUND" } }),
   );
   const fetch = respond(t, ...failures);
   await assert.rejects(download(url, options), /Test file download failed \(ENOTFOUND\)/);
   assert.equal(fetch.mock.callCount(), 3);
+});
+
+test("waits vary by up to half either way", async (t) => {
+  for (const [random, expected] of [
+    [0, "0.1s"],
+    [0.999, "0.3s"],
+  ]) {
+    const fetch = respond(t, new Response("busy", { status: 503 }), new Response("content"));
+    const source = t.mock.method(Math, "random", () => random);
+    const messages = [];
+    await download(url, { ...options, delays: [200], info: (line) => messages.push(line) });
+    assert.match(messages[0], new RegExp(`HTTP 503\\); retrying in ${expected}`));
+    source.mock.restore();
+    fetch.mock.restore();
+  }
 });
 
 test("a missing or forbidden file is not retried", async (t) => {

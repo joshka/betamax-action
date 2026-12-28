@@ -95514,7 +95514,7 @@ var checksums_default = {
 
 // src/download.js
 import { setTimeout as sleep } from "node:timers/promises";
-var RETRY_DELAYS = [1e3, 4e3];
+var RETRY_DELAYS = [2e3, 5e3, 15e3];
 async function download(url2, { label, timeout, info: info2 = () => {
 }, delays = RETRY_DELAYS }) {
   for (let attempt = 0; ; attempt++) {
@@ -95532,8 +95532,9 @@ async function download(url2, { label, timeout, info: info2 = () => {
     }
     if (attempt >= delays.length)
       throw new Error(`${label} download failed (${failure})`, { cause });
-    info2(`${label} download failed (${failure}); retrying in ${delays[attempt] / 1e3}s`);
-    await sleep(delays[attempt]);
+    const delay4 = Math.round(delays[attempt] * (0.5 + Math.random()));
+    info2(`${label} download failed (${failure}); retrying in ${(delay4 / 1e3).toFixed(1)}s`);
+    await sleep(delay4);
   }
 }
 

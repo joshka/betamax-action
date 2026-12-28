@@ -1,7 +1,8 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
-// Each entry is a wait before another attempt, so a file is tried at most three times.
-const RETRY_DELAYS = [1_000, 4_000];
+// Each entry is a wait before another attempt, so a file is tried at most four times. Matrix jobs
+// start together, so each wait varies by up to half either way to spread out their retries.
+const RETRY_DELAYS = [2_000, 5_000, 15_000];
 
 // Retries network errors, timeouts and temporary server errors. Other HTTP errors, such as 404,
 // fail at once. Callers check the digest of the returned bytes, so a mismatch is never retried.
@@ -21,7 +22,8 @@ export async function download(url, { label, timeout, info = () => {}, delays = 
     }
     if (attempt >= delays.length)
       throw new Error(`${label} download failed (${failure})`, { cause });
-    info(`${label} download failed (${failure}); retrying in ${delays[attempt] / 1000}s`);
-    await sleep(delays[attempt]);
+    const delay = Math.round(delays[attempt] * (0.5 + Math.random()));
+    info(`${label} download failed (${failure}); retrying in ${(delay / 1000).toFixed(1)}s`);
+    await sleep(delay);
   }
 }
