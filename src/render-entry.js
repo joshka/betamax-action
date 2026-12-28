@@ -4,7 +4,7 @@ import { mkdtemp, readdir } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { identifier, integer, regularPath } from "./common.js";
-import { prepareBinary } from "./install.js";
+import { DEFAULT_VERSION, prepareBinary } from "./install.js";
 import { parseFormats, render } from "./render.js";
 
 const UPLOAD_TIMEOUT = 120_000;
@@ -58,7 +58,7 @@ try {
       root,
       directory: path.join(directory, "bin"),
       binary: suppliedBinary,
-      version: core.getInput("version") || "0.5.0",
+      version: core.getInput("version") || DEFAULT_VERSION,
       checksum: core.getInput("sha256"),
       dependencies: core.getBooleanInput("install-dependencies"),
       formats,

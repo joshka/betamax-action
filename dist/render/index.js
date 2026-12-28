@@ -95492,6 +95492,26 @@ import os7 from "node:os";
 import { constants as constants3 } from "node:fs";
 import path6 from "node:path";
 
+// src/checksums.json
+var checksums_default = {
+  "0.6.0-aarch64-unknown-linux-gnu": "3b52e29299f71f7145a8fab677e27f7d0895fa0998daa84808d5f5188c0387cc",
+  "0.6.0-x86_64-unknown-linux-gnu": "faed79e438d485ebd808733972c482769911fe59708738ff71a4ff7ad9e47328",
+  "0.5.0-aarch64-unknown-linux-gnu": "fa610ad6f8cdeadfc8f843c9e7f23f4a6218618b8d8bad3f37d4ebc82d26b10a",
+  "0.5.0-x86_64-unknown-linux-gnu": "cbfc43ffdef1a3ceb7b50db2b3e734f3ecd5e8a87771197ed736c556448524df",
+  "0.4.0-aarch64-unknown-linux-gnu": "c681f900e70f87705c067c7af5f6e256996783d5b281c71797e1fcffe2a84035",
+  "0.4.0-x86_64-unknown-linux-gnu": "88ee8421247912b91c05da1231d2316afb01ae39d486f28ecd3bf1a441cd640a",
+  "0.1.22-aarch64-unknown-linux-gnu": "da7fc6dacb2db9ae12034698422ed1f8b0467f5b46d79fdb889689b61cfc97fd",
+  "0.1.22-x86_64-unknown-linux-gnu": "497c0bbf6da724e90be49e48ade317d99567e4b03e4e86f03c0dac691ec6358f",
+  "0.1.20-aarch64-unknown-linux-gnu": "c5b0729b60a407df397cb62a897cc4315cb603220d845e86b92bf5fa2b74b397",
+  "0.1.20-x86_64-unknown-linux-gnu": "389e890509117fca4aee65192dbc92c4691fdd479140c57e5a295b4bf27d3d69",
+  "0.1.19-aarch64-unknown-linux-gnu": "1694c35935675d9eac567818cee226fdb8fe8cc75035fc68229b396b99ca6b68",
+  "0.1.19-x86_64-unknown-linux-gnu": "db65ba4b6b57239e0ee26b96970a9277ccba6c8eef2b29c90c829ba9721a944a",
+  "0.1.18-x86_64-unknown-linux-gnu": "c04bc6716963d7d5158fa0504049776bb0acab693335fbfbd9e393b87a297143",
+  "0.1.18-aarch64-unknown-linux-gnu": "beb6abcd40a400fbad14b8ee418efa790710ce7fdc4093614044d009669e7f56",
+  "0.1.17-x86_64-unknown-linux-gnu": "dc41ea5d5f572d2abf10913461734383f00080a67e123c036a6fd497e34c0773",
+  "0.1.17-aarch64-unknown-linux-gnu": "ced28786becb89606d2912be7a8894abc006535e3f18050e29bc20ea0c30cd52"
+};
+
 // src/download.js
 import { setTimeout as sleep } from "node:timers/promises";
 var RETRY_DELAYS = [2e3, 5e3, 15e3];
@@ -95579,22 +95599,7 @@ function execute(program, args, { cwd, input, log: log2, timeout = 12e4, grace =
 }
 
 // src/install.js
-var CHECKSUMS = {
-  "0.5.0-aarch64-unknown-linux-gnu": "fa610ad6f8cdeadfc8f843c9e7f23f4a6218618b8d8bad3f37d4ebc82d26b10a",
-  "0.5.0-x86_64-unknown-linux-gnu": "cbfc43ffdef1a3ceb7b50db2b3e734f3ecd5e8a87771197ed736c556448524df",
-  "0.4.0-aarch64-unknown-linux-gnu": "c681f900e70f87705c067c7af5f6e256996783d5b281c71797e1fcffe2a84035",
-  "0.4.0-x86_64-unknown-linux-gnu": "88ee8421247912b91c05da1231d2316afb01ae39d486f28ecd3bf1a441cd640a",
-  "0.1.22-aarch64-unknown-linux-gnu": "da7fc6dacb2db9ae12034698422ed1f8b0467f5b46d79fdb889689b61cfc97fd",
-  "0.1.22-x86_64-unknown-linux-gnu": "497c0bbf6da724e90be49e48ade317d99567e4b03e4e86f03c0dac691ec6358f",
-  "0.1.20-aarch64-unknown-linux-gnu": "c5b0729b60a407df397cb62a897cc4315cb603220d845e86b92bf5fa2b74b397",
-  "0.1.20-x86_64-unknown-linux-gnu": "389e890509117fca4aee65192dbc92c4691fdd479140c57e5a295b4bf27d3d69",
-  "0.1.19-aarch64-unknown-linux-gnu": "1694c35935675d9eac567818cee226fdb8fe8cc75035fc68229b396b99ca6b68",
-  "0.1.19-x86_64-unknown-linux-gnu": "db65ba4b6b57239e0ee26b96970a9277ccba6c8eef2b29c90c829ba9721a944a",
-  "0.1.18-x86_64-unknown-linux-gnu": "c04bc6716963d7d5158fa0504049776bb0acab693335fbfbd9e393b87a297143",
-  "0.1.18-aarch64-unknown-linux-gnu": "beb6abcd40a400fbad14b8ee418efa790710ce7fdc4093614044d009669e7f56",
-  "0.1.17-x86_64-unknown-linux-gnu": "dc41ea5d5f572d2abf10913461734383f00080a67e123c036a6fd497e34c0773",
-  "0.1.17-aarch64-unknown-linux-gnu": "ced28786becb89606d2912be7a8894abc006535e3f18050e29bc20ea0c30cd52"
-};
+var DEFAULT_VERSION = "0.6.0";
 async function prepareBinary({
   root,
   directory,
@@ -95636,7 +95641,7 @@ async function installRelease(directory, version3, checksum, info2) {
   if (!/^\d+\.\d+\.\d+$/.test(version3))
     throw new Error("version must be an exact release such as 0.1.18");
   const target = `${process.arch === "x64" ? "x86_64" : "aarch64"}-unknown-linux-gnu`;
-  const expected = checksum || CHECKSUMS[`${version3}-${target}`];
+  const expected = checksum || checksums_default[`${version3}-${target}`];
   if (!/^[a-f0-9]{64}$/.test(expected ?? ""))
     throw new Error("This version requires an explicit sha256 archive checksum");
   const name = `betamax-${version3}-${target}.tgz`;
@@ -99087,7 +99092,7 @@ try {
       root,
       directory: path8.join(directory, "bin"),
       binary: suppliedBinary,
-      version: getInput("version") || "0.5.0",
+      version: getInput("version") || DEFAULT_VERSION,
       checksum: getInput("sha256"),
       dependencies: getBooleanInput("install-dependencies"),
       formats,

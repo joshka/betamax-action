@@ -50,7 +50,7 @@ jobs:
         uses: $/
         with:
           binary: ${{ matrix.binary }}
-          version: ${{ matrix.version || '0.5.0' }}
+          version: ${{ matrix.version }}
           tapes: examples/tapes/*.tape
           formats: ${{ matrix.formats }}
           variant: ${{ matrix.variant }}

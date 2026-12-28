@@ -2,9 +2,38 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": [
     "Replaces the default ignored paths, which include examples",
-    "Keeps managing branches after renovate-dist.yml pushes a rebuilt dist"
+    "Keeps managing branches after renovate-dist.yml pushes generated files"
   ],
   "extends": ["github>joshka/renovate-config"],
   "ignorePaths": ["dist/**"],
-  "gitIgnoredAuthors": ["41898282+github-actions[bot]@users.noreply.github.com"]
+  "gitIgnoredAuthors": ["41898282+github-actions[bot]@users.noreply.github.com"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The default Betamax release. renovate-dist.yml adds its checksums and rebuilds dist",
+      "managerFilePatterns": ["/^action\\.yml$/", "/^src/install\\.js$/", "/^README\\.md$/"],
+      "matchStrings": [
+        "description: Exact Betamax CLI release version[^\\n]*\\n\\s+default: \"(?<currentValue>[^\"]+)\"",
+        "DEFAULT_VERSION = \"(?<currentValue>[^\"]+)\"",
+        "The default Betamax release is (?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "joshka/betamax",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^betamax-v(?<version>.+)$",
+      "versioningTemplate": "semver"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "A new default can change recordings, so it gets its own PR and a person merges it. Archives are uploaded after the release is published, so wait a day for them",
+      "matchDepNames": ["joshka/betamax"],
+      "groupName": null,
+      "groupSlug": null,
+      "automerge": false,
+      "minimumReleaseAge": "1 day",
+      "major": {
+        "dependencyDashboardApproval": false
+      }
+    }
+  ]
 }

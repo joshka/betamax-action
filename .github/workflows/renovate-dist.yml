@@ -1,8 +1,9 @@
 name: Renovate dist
-# Renovate cannot run the build, so commit the rebuilt bundles to its npm pull requests.
+# Renovate cannot run the build, so commit the rebuilt bundles to its npm and Betamax pull requests.
+# A Betamax pull request changes only the version, so add the new release's checksums too.
 on:
   pull_request:
-    paths: [package.json, package-lock.json]
+    paths: [package.json, package-lock.json, src/install.js]
 permissions: {}
 concurrency:
   group: renovate-dist-${{ github.ref }}
@@ -28,19 +29,26 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
+      # Runs before npm ci so that no installed package can see the token.
+      - name: Add checksums for a new Betamax release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/update-checksums.mjs
       - run: npm ci --ignore-scripts
       - run: npm run build
-      - name: Check whether dist changed
+      - name: Check whether generated files changed
         id: diff
         run: |
-          if [ -n "$(git status --porcelain -- dist)" ]; then
+          if [ -n "$(git status --porcelain -- dist src/checksums.json)" ]; then
             echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.diff.outputs.changed == 'true'
         with:
           name: renovate-dist
-          path: dist/
+          path: |
+            dist/
+            src/checksums.json
           if-no-files-found: error
           retention-days: 1
   # Holds the write token, so it must never install or run anything from the pull request.
@@ -51,17 +59,22 @@ jobs:
     timeout-minutes: 5
     permissions:
       actions: write # start CI on the new commit
-      contents: write # push the rebuilt bundles
+      contents: write # push the generated files
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - run: rm -rf dist
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: renovate-dist
-          path: dist
+          path: ${{ runner.temp }}/generated
+      # Copy only the expected files, so the artifact cannot replace .git or anything else here.
+      - name: Replace the generated files
+        run: |
+          rm -rf dist
+          cp -R "$RUNNER_TEMP/generated/dist" dist
+          cp "$RUNNER_TEMP/generated/src/checksums.json" src/checksums.json
       - name: Commit and push
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,8 +83,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add --all dist
-          git commit --message 'Rebuild dist'
+          git add --all dist src/checksums.json
+          git commit --message 'Update generated files'
           gh auth setup-git
           git push origin "HEAD:refs/heads/$BRANCH"
       - name: Start the checks
