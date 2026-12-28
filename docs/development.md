@@ -19,7 +19,7 @@ uploading it with a separate user token. [Security](../SECURITY.md) defines the 
 | Files                                                                                        | Responsibility                                                                |
 | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | [`action.yml`](../action.yml), [`src/render-entry.js`](../src/render-entry.js)               | Render inputs, outputs, uploads and failure status.                           |
-| [`src/install.js`](../src/install.js)                                                        | Release verification, local executable selection and dependency installation. |
+| [`src/install.js`](../src/install.js), [`src/download.js`](../src/download.js)               | Release verification, local executable selection and dependency installation. |
 | [`src/render.js`](../src/render.js)                                                          | Tape discovery, output requests, media collection and HTML galleries.         |
 | [`src/process.js`](../src/process.js), [`src/common.js`](../src/common.js)                   | Process limits, paths, identifiers and media checks.                          |
 | [`report/action.yml`](../report/action.yml), [`src/report-entry.js`](../src/report-entry.js) | Report inputs, event guard and token masking.                                 |
@@ -96,7 +96,8 @@ These are historical results retained from the former validation page, not new t
 JPEG attachments, private-repository attachment access, minimum PAT permissions and a live
 external-fork PR remain unverified in those records. Keep future results with their PR or release,
 rather than extending this table into a release diary. Do not carry earlier-version results forward
-as proof of a new default. Release checksums remain in [`src/install.js`](../src/install.js).
+as proof of a new default. Release checksums remain in
+[`src/checksums.json`](../src/checksums.json).
 
 ## Changing inputs or formats
 
@@ -164,17 +165,24 @@ Renovate runs, fails when the override is a separate version range. Renovate gro
 Actions updates with a seven-day cooldown. Workflow actions use full commit SHAs.
 
 Renovate cannot run the build, so `.github/workflows/renovate-dist.yml` rebuilds `dist/` on its npm
-pull requests, pushes the result and starts the checks. The job that installs dependencies has a
-read-only token; keep it separate from the job that pushes. Other pull requests still need a manual
-rebuild.
+and Betamax pull requests, pushes the result and starts the checks. The job that installs
+dependencies has a read-only token; keep it separate from the job that pushes. Other pull requests
+still need a manual rebuild.
+
+Renovate also opens a pull request a day after each Betamax release. It updates the version in
+`action.yml`, `src/install.js` and the README, then the same workflow adds the release's checksums.
+If that workflow fails because the archives are not uploaded yet, rerun it later. These pull
+requests are never merged automatically.
 
 To change the default Betamax release:
 
-1. Download the x64 and ARM64 archives for the exact release. Compare archive hashes with the
-   release asset digests before adding them to `CHECKSUMS` in `src/install.js`. Retain older entries
-   unless intentionally dropping support.
-1. Update `action.yml`, `src/render-entry.js`, `.github/workflows/betamax.yml`,
-   `scripts/prepare-local-binary.mjs`, and tests or documentation that name the default.
+1. On Renovate's pull request, skip to the next step. By hand, change the version in the three files
+   above, then run `node scripts/update-checksums.mjs`. It downloads both Linux archives, checks
+   them against the release asset digests and build attestations, and adds them to
+   `src/checksums.json`. Retain older entries unless intentionally dropping support.
+1. Read the Betamax changelog. If existing tapes can record differently or fail, the action needs a
+   new major version: update `package.json`, `package-lock.json` and the `@v` references in the
+   README and `docs/attachments.md`.
 1. Rebuild bundles and run local checks. Exercise both architectures, requested formats and the
    local executable path in CI. Inspect recordings as well as decoder assertions.
 1. Record the version, digests, run links and untested combinations in the PR or release record.

@@ -61,7 +61,7 @@ jobs:
       actions: read
       pull-requests: write
     steps:
-      - uses: joshka/betamax-action/report@v3
+      - uses: joshka/betamax-action/report@v4
         with:
           workflow: betamax.yml
           mode: attachments

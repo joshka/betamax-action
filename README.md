@@ -13,8 +13,8 @@ rendering had write access. Rendering therefore runs in a read-only PR job witho
 Reporting runs separately on a fresh runner with trusted code and write access, without checking out
 or executing PR code.
 
-Both actions target GitHub.com and Ubuntu 24.04 GitHub-hosted runners, on x64 or ARM64. Use `@v3`
-for compatible updates or `@v3.0.0` for this release. For an immutable dependency, pin both actions
+Both actions target GitHub.com and Ubuntu 24.04 GitHub-hosted runners, on x64 or ARM64. Use `@v4`
+for compatible updates or `@v4.0.0` for this release. For an immutable dependency, pin both actions
 to the full commit SHA shown on the release page.
 
 - [Rendering inputs](#rendering-inputs) and [outputs](#rendering-outputs)
@@ -34,23 +34,32 @@ The action uploads an HTML gallery, individual media files and diagnostic logs a
 artifacts, and links the gallery in the job summary. The separate report action publishes these
 results to the PR comment.
 
-| Input                  | Default           | Behavior                                                                             |
-| ---------------------- | ----------------- | ------------------------------------------------------------------------------------ |
-| `tapes`                | `**/*.tape`       | Newline-separated paths or globs; `!` excludes matches.                              |
-| `working-directory`    | `.`               | Directory inside the checkout for CLI execution and relative paths.                  |
-| `formats`              | `gif,png`         | Comma-separated preview formats: `gif`, `png`, `webp`, `mp4`, `webm`.                |
-| `extra-outputs`        | Empty             | Newline-separated globs for additional media, relative to the working directory.     |
-| `binary`               | Empty             | Local executable path; overrides release version and checksum.                       |
-| `version`              | `0.5.0`           | Release version; ignored when `binary` is set.                                       |
-| `sha256`               | Bundled for 0.5.0 | Release archive digest; ignored when `binary` is set.                                |
-| `install-dependencies` | `true`            | Download DejaVu, Noto and Noto Sans CJK fonts, and install ffmpeg for video formats. |
-| `timeout-seconds`      | `120`             | Time limit for each tape; 1–1800.                                                    |
-| `retention-days`       | `14`              | Requested retention, 1–90 days, capped by repository policy.                         |
-| `comment-key`          | `betamax`         | Shared identifier for rendering and reporting.                                       |
-| `variant`              | `default`         | Unique matrix job identifier.                                                        |
+| Input                  | Default         | Behavior                                                                             |
+| ---------------------- | --------------- | ------------------------------------------------------------------------------------ |
+| `tapes`                | `**/*.tape`     | Newline-separated paths or globs; `!` excludes matches.                              |
+| `working-directory`    | `.`             | Directory inside the checkout for CLI execution and relative paths.                  |
+| `formats`              | `gif,png`       | Comma-separated preview formats: `gif`, `png`, `webp`, `mp4`, `webm`.                |
+| `extra-outputs`        | Empty           | Newline-separated globs for additional media, relative to the working directory.     |
+| `binary`               | Empty           | Local executable path; overrides release version and checksum.                       |
+| `version`              | Bundled default | Release version; ignored when `binary` is set.                                       |
+| `sha256`               | Bundled digest  | Release archive digest; ignored when `binary` is set.                                |
+| `install-dependencies` | `true`          | Download DejaVu, Noto and Noto Sans CJK fonts, and install ffmpeg for video formats. |
+| `timeout-seconds`      | `120`           | Time limit for each tape; 1–1800.                                                    |
+| `retention-days`       | `14`            | Requested retention, 1–90 days, capped by repository policy.                         |
+| `comment-key`          | `betamax`       | Shared identifier for rendering and reporting.                                       |
+| `variant`              | `default`       | Unique matrix job identifier.                                                        |
 
 Rendering identifiers (`comment-key` and `variant`) contain 1–40 lowercase letters, digits or
 hyphens and begin with a letter or digit.
+
+The default Betamax release is 0.6.0.
+
+Leave `version` and `sha256` unset to stay current: each action release then brings its own tested
+Betamax release and checksums. A new default that can change existing recordings gets a new major
+version of the action, so keep the action itself updated too, for example with
+[Renovate](https://docs.renovatebot.com/) or
+[Dependabot](https://docs.github.com/en/code-security/dependabot). A workflow that sets `version`
+stays on that Betamax release until someone edits it.
 
 `sha256` checks the downloaded release archive. For a version without a bundled checksum, supply its
 archive's SHA-256. `binary` bypasses the download and ignores both release settings.
@@ -120,7 +129,7 @@ jobs:
         with:
           persist-credentials: false
       # Install your application's toolchain and build it here.
-      - uses: joshka/betamax-action@v3
+      - uses: joshka/betamax-action@v4
         with:
           tapes: demos/**/*.tape
           formats: gif,png,webp
@@ -154,7 +163,7 @@ jobs:
       actions: read
       pull-requests: write
     steps:
-      - uses: joshka/betamax-action/report@v3
+      - uses: joshka/betamax-action/report@v4
         with:
           workflow: betamax.yml
 ```
@@ -231,7 +240,7 @@ all jobs refreshes every preview together.
 `binary` selects an executable built or installed before the render step:
 
 ```yaml
-- uses: joshka/betamax-action@v3
+- uses: joshka/betamax-action@v4
   with:
     binary: target/debug/betamax
     tapes: demos/**/*.tape

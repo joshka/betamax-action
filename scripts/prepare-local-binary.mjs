@@ -1,11 +1,11 @@
 import { writeFile } from "node:fs/promises";
-import { prepareBinary } from "../src/install.js";
+import { DEFAULT_VERSION, prepareBinary } from "../src/install.js";
 
 // Exercise local selection with a real CLI and an invocation marker. The consumer repository
 // separately builds its PR's CLI; this fixture uses a verified release to keep action CI small.
 await prepareBinary({
   directory: ".artifacts/local-cli/release",
-  version: "0.5.0",
+  version: DEFAULT_VERSION,
   dependencies: false,
 });
 await writeFile(
