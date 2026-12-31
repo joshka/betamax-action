@@ -25225,6 +25225,7 @@ var require_index_min = __commonJS({
         threads = [];
         match = false;
         runs = [];
+        byNeg = /* @__PURE__ */ new Map();
         ids = [];
         constructor(e9) {
           this.gen = e9;
@@ -25235,7 +25236,11 @@ var require_index_min = __commonJS({
       };
       let b3 = 0, x3 = 0, S3 = (e9 = 1) => {
         if ((b3 += e9) > x3) throw RangeError(`pattern is too complex to match`);
-      }, C3 = (e9, t4) => (S3(), e9.ids.length !== t4.ids.length || e9.runs.length !== t4.runs.length || e9.ids.some((e10, n4) => e10 !== t4.ids[n4]) ? false : e9.runs.every((e10) => t4.runs.some((t5) => t5.neg === e10.neg && C3(t5.state, e10.state)))), w3 = (e9) => ({ has: new Float64Array(e9), seen: new Float64Array(e9), gen: 0 });
+      }, C3 = (e9, t4) => {
+        if (S3(), e9.ids.length !== t4.ids.length || e9.runs.length !== t4.runs.length) return false;
+        for (let n4 = 0; n4 < e9.ids.length; n4++) if (S3(), e9.ids[n4] !== t4.ids[n4]) return false;
+        return e9.runs.every((e10) => t4.byNeg.get(e10.neg)?.some((t5) => C3(t5.state, e10.state)));
+      }, w3 = (e9) => ({ has: new Float64Array(e9), seen: new Float64Array(e9), gen: 0 });
       var T3 = class {
         dots;
         dotStart;
@@ -25282,7 +25287,12 @@ var require_index_min = __commonJS({
           }
         }
         addRun(e9, t4, n4, r4) {
-          for (let n5 of e9.runs) if (n5.neg === t4.neg && C3(n5.state, t4.state)) return;
+          let i4 = e9.byNeg.get(t4.neg);
+          if (!i4) e9.byNeg.set(t4.neg, [t4]);
+          else {
+            for (let e10 of i4) if (C3(e10.state, t4.state)) return;
+            i4.push(t4);
+          }
           e9.runs.push(t4), t4.state.match || this.add(e9, t4.neg.next, n4, r4);
         }
         step(e9, t4, n4, r4) {
@@ -25331,9 +25341,9 @@ var require_index_min = __commonJS({
           return { state: e9, match: e9.match, dead: e9.dead, next: /* @__PURE__ */ new Map() };
         }
         #c(e9) {
+          this.#n > 262144 && this.#l();
           let t4 = E3(e9), n4 = this.#t.get(t4);
           if (n4) return n4;
-          this.#n > 262144 && this.#l();
           let r4 = this.#s(e9);
           return this.#t.set(t4, r4), this.#n += t4.length + 1, r4;
         }
@@ -25544,15 +25554,15 @@ var require_index_min = __commonJS({
     var v2 = 0;
     var y2 = 0;
     var b2 = 4096;
-    var x2 = (e8) => {
-      let t3 = 0;
-      for (let n4 of e8.globSet) if ((t3 += n4.length + 1) > b2) return t3;
+    var x2 = (e8, t3) => {
       let n3 = 0;
+      for (let t4 of e8.globSet) if ((n3 += t4.length + 1) > b2) return n3;
+      let r3 = 0;
       for (let t4 of e8.globParts) {
-        for (let e9 of t4) n3 += e9.length + 1;
-        if (n3 > b2) return n3;
+        for (let e9 of t4) r3 += e9.length + 1;
+        if (r3 > b2) return r3;
       }
-      return e8.pattern.length + Math.max(t3, n3);
+      return t3.length + Math.max(n3, r3);
     };
     var S2 = (e8) => e8 === void 0 ? 0 : e8 ? 2 : 1;
     var C2 = new Map(Object.keys({ nobrace: 0, nocomment: 0, nonegate: 0, noglobstar: 0, noext: 0, nonull: 0, partial: 0, dot: 0, nocase: 0, nocaseMagicOnly: 0, magicalBraces: 0, matchBase: 0, flipNegate: 0, preserveMultipleSlashes: 0, windowsNoMagicRoot: 0 }).map((e8, t3) => [e8, 24 * 3 ** t3]));
@@ -25607,7 +25617,7 @@ var require_index_min = __commonJS({
       let n3 = T2(t3), r3 = g2.get(n3)?.get(e8);
       if (r3) return r3;
       r3 = _3.get(n3)?.get(e8) ?? new $2(e8, E2(t3));
-      let i3 = x2(r3);
+      let i3 = x2(r3, e8);
       if (i3 > b2) return r3;
       (v2 >= 256 || y2 + i3 > 32768) && (_3 = g2, g2 = /* @__PURE__ */ new Map(), v2 = 0, y2 = 0);
       let a3 = g2.get(n3);
@@ -25819,9 +25829,10 @@ var require_index_min = __commonJS({
       #f(e8) {
         if (!this.isWindows) return -1;
         if (G2(e8[0])) return 0;
-        if (e8[0] === `` && e8[1] === `` && e8[2] === `?` && G2(e8[3])) return 3;
-        let t3 = q2(e8);
-        return t3 === -1 ? -1 : t3 + 1;
+        let t3 = e8[0] === `` && e8[1] === `` && e8[2] === `?`;
+        if (t3 && G2(e8[3])) return 3;
+        let n3 = q2(e8);
+        return n3 === -1 ? t3 ? 2 : -1 : n3 + 1;
       }
       hasMagic() {
         if (this.options.magicalBraces && this.set.length > 1) return true;
@@ -25843,9 +25854,9 @@ var require_index_min = __commonJS({
         this.globParts = this.preprocess(n3), this.#c = true;
         let r3 = this.globParts.map((e9, t4, n4) => {
           if (this.isWindows && this.windowsNoMagicRoot) {
-            let t5 = e9[2] === `?` && K2(e9[3]) ? 6 : 4, n5 = e9[0] === `` && e9[1] === `` && (e9[2] === `?` || !R2.test(e9[2])) && e9.slice(3, t5).every((e10) => !R2.test(e10)), r4 = /^[a-z]:/i.test(e9[0]);
-            if (n5) return [...e9.slice(0, t5).map((e10) => this.#d(e10)), ...e9.slice(t5).map((e10) => this.parse(e10))];
-            if (r4) return [this.#d(e9[0]), ...e9.slice(1).map((e10) => this.parse(e10))];
+            let t5 = e9[2] === `?` && K2(e9[3]) ? 6 : 4;
+            if (e9[0] === `` && e9[1] === `` && (e9[2] === `?` || !R2.test(e9[2])) && e9.slice(3, t5).every((e10) => !R2.test(e10))) return [...e9.slice(0, t5).map((e10) => this.#d(e10)), ...e9.slice(t5).map((e10) => this.parse(e10))];
+            if (G2(e9[0])) return [this.#d(e9[0]), ...e9.slice(1).map((e10) => this.parse(e10))];
           }
           return e9.map((e10) => this.parse(e10));
         });
@@ -25858,55 +25869,62 @@ var require_index_min = __commonJS({
         });
       }
       mergeRows() {
-        let e8 = true;
-        for (; e8; ) {
+        let e8 = true, t3 = 4 * this.set.length;
+        for (; e8 && t3 > 0; ) {
           if (e8 = false, this.set.length < 2) return;
-          let t3 = this.#p(), n3 = Math.max(0, ...this.set.map((e9) => e9.length));
-          for (let r3 = 0; r3 < n3; r3++) {
-            let n4 = /* @__PURE__ */ new Map(), i3 = this.set.length + 1;
-            this.set.forEach((e9, a4) => {
-              if (!(e9[r3] instanceof c2.Matcher || e9[r3] === Q2) || !te2(this.globParts[a4][r3])) return;
-              let { pre: o3, suf: s3 } = t3[a4], l3 = o3[r3] * i3 + s3[r3 + 1], u3 = n4.get(l3);
-              u3 ? u3.push(a4) : n4.set(l3, [a4]);
+          t3 -= this.set.length;
+          let { keys: n3, rekey: r3 } = this.#p(), i3 = Math.max(0, ...this.set.map((e9) => e9.length)), a3 = this.set.length + 1;
+          for (let t4 = 0; t4 < i3; t4++) {
+            let i4 = /* @__PURE__ */ new Map();
+            this.set.forEach((e9, r4) => {
+              if (!(e9[t4] instanceof c2.Matcher || e9[t4] === Q2) || !te2(this.globParts[r4][t4])) return;
+              let { pre: o4, suf: s3 } = n3[r4], l3 = o4[t4] * a3 + s3[t4 + 1], u3 = i4.get(l3);
+              u3 ? u3.push(r4) : i4.set(l3, [r4]);
             });
-            let a3 = /* @__PURE__ */ new Set();
-            for (let e9 of n4.values()) {
+            let o3 = /* @__PURE__ */ new Set();
+            for (let e9 of i4.values()) {
               if (e9.length < 2) continue;
-              let [t4, ...n5] = e9, i4 = `@(${e9.map((e10) => this.globParts[e10][r3]).join(`|`)})`;
-              if (!(i4.length > l2.MAX_PATTERN_LENGTH || V2(i4) > 256)) {
-                this.globParts[t4][r3] = i4, this.set[t4][r3] = this.parse(i4);
-                for (let e10 of n5) a3.add(e10);
+              let [n4, ...i5] = e9, a4 = `@(${e9.map((e10) => this.globParts[e10][t4]).join(`|`)})`;
+              if (!(a4.length > l2.MAX_PATTERN_LENGTH || V2(a4) > 256)) {
+                this.globParts[n4][t4] = a4, this.set[n4][t4] = this.parse(a4), r3(n4, t4);
+                for (let e10 of i5) o3.add(e10);
               }
             }
-            if (a3.size) {
-              if (e8 = true, this.set = this.set.filter((e9, t4) => !a3.has(t4)), this.globParts = this.globParts.filter((e9, t4) => !a3.has(t4)), this.set.length < 2) return;
-              t3 = this.#p();
+            if (o3.size) {
+              if (e8 = true, this.set = this.set.filter((e9, t5) => !o3.has(t5)), this.globParts = this.globParts.filter((e9, t5) => !o3.has(t5)), this.set.length < 2) return;
+              n3 = n3.filter((e9, t5) => !o3.has(t5));
             }
           }
         }
       }
       #p() {
-        let e8 = /* @__PURE__ */ new Map(), t3 = this.globParts.map((t4) => t4.map((t5) => {
-          let n4 = e8.get(t5);
-          return n4 === void 0 && e8.set(t5, n4 = e8.size), n4;
-        })), n3 = e8.size, r3 = Math.max(0, ...t3.map((e9) => e9.length)), i3 = t3.map((e9) => ({ pre: [0], suf: Array(e9.length + 1).fill(0) }));
-        for (let e9 = 0; e9 < r3; e9++) {
-          let r4 = /* @__PURE__ */ new Map();
-          t3.forEach((t4, a3) => {
-            if (e9 >= t4.length) return;
-            let { pre: o3 } = i3[a3], s3 = o3[e9] * n3 + t4[e9], c3 = r4.get(s3);
-            c3 === void 0 && r4.set(s3, c3 = r4.size + 1), o3.push(c3);
+        let e8 = /* @__PURE__ */ new Map(), t3 = (t4) => {
+          let n4 = e8.get(t4);
+          return n4 === void 0 && e8.set(t4, n4 = e8.size), n4;
+        }, n3 = this.globParts.map((e9) => e9.map(t3)), r3 = e8.size + this.globParts.length, i3 = Math.max(0, ...n3.map((e9) => e9.length)), a3 = n3.map((e9) => ({ pre: [0], suf: Array(e9.length + 1).fill(0) })), o3 = [];
+        for (let e9 = 0; e9 < i3; e9++) {
+          let t4 = /* @__PURE__ */ new Map();
+          o3.push(t4), n3.forEach((n4, i4) => {
+            if (e9 >= n4.length) return;
+            let { pre: o4 } = a3[i4], s3 = o4[e9] * r3 + n4[e9], c3 = t4.get(s3);
+            c3 === void 0 && t4.set(s3, c3 = t4.size + 1), o4.push(c3);
           });
         }
-        for (let e9 = r3 - 1; e9 >= 0; e9--) {
-          let r4 = /* @__PURE__ */ new Map();
-          t3.forEach((t4, a3) => {
-            if (e9 >= t4.length) return;
-            let { suf: o3 } = i3[a3], s3 = o3[e9 + 1] * n3 + t4[e9], c3 = r4.get(s3);
-            c3 === void 0 && r4.set(s3, c3 = r4.size + 1), o3[e9] = c3;
+        for (let e9 = i3 - 1; e9 >= 0; e9--) {
+          let t4 = /* @__PURE__ */ new Map();
+          n3.forEach((n4, i4) => {
+            if (e9 >= n4.length) return;
+            let { suf: o4 } = a3[i4], s3 = o4[e9 + 1] * r3 + n4[e9], c3 = t4.get(s3);
+            c3 === void 0 && t4.set(s3, c3 = t4.size + 1), o4[e9] = c3;
           });
         }
-        return i3;
+        return { keys: a3, rekey: (e9, n4) => {
+          let i4 = this.globParts[e9], { pre: s3 } = a3[e9];
+          for (let e10 = n4; e10 < i4.length; e10++) {
+            let n5 = o3[e10], a4 = s3[e10] * r3 + t3(i4[e10]), c3 = n5.get(a4);
+            c3 === void 0 && n5.set(a4, c3 = n5.size + 1), s3[e10 + 1] = c3;
+          }
+        } };
       }
       preprocess(e8) {
         if (this.options.noglobstar) for (let t4 of e8) for (let e9 = 0; e9 < t4.length; e9++) t4[e9] === `**` && (t4[e9] = `*`);
