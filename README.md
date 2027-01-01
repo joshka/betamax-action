@@ -52,7 +52,7 @@ results to the PR comment.
 Rendering identifiers (`comment-key` and `variant`) contain 1–40 lowercase letters, digits or
 hyphens and begin with a letter or digit.
 
-The default Betamax release is 0.6.0.
+The default Betamax release is 0.7.1.
 
 Leave `version` and `sha256` unset to stay current: each action release then brings its own tested
 Betamax release and checksums. A new default that can change existing recordings gets a new major
