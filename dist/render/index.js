@@ -25658,9 +25658,9 @@ var require_index_min = __commonJS({
     };
     exports2.defaults = N2, exports2.minimatch.defaults = exports2.defaults;
     var P2 = (e8, t3 = {}) => {
-      if ((0, l2.assertValidPattern)(e8), t3.nobrace || !/\{(?:(?!\{).)*\}/.test(e8)) return [e8];
-      let n3 = e8.replace(/\\\\/g, `\\\\\\\\`);
-      return (t3.windowsPathsNoEscape || t3[m2] === false) && (n3 = n3.replace(/\[([{}])\]/g, `[\\$1]`)), (0, s2.expand)(n3, { max: p2(t3.braceExpandMax) });
+      if ((0, l2.assertValidPattern)(e8), t3.nobrace || !/\{(?:(?!\{).)*\}/s.test(e8)) return [e8];
+      let n3 = t3.windowsPathsNoEscape || t3[m2] === false ? e8.replace(/\\/g, `\\\\`).replace(/\[([{}])\]/g, `[\\$1]`) : e8.replace(/\\\\/g, `\\\\\\\\`);
+      return (0, s2.expand)(n3, { max: p2(t3.braceExpandMax) });
     };
     exports2.braceExpand = P2, exports2.minimatch.braceExpand = exports2.braceExpand;
     var F2 = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g;
@@ -26239,7 +26239,10 @@ var require_index_min = __commonJS({
         if (e8 === `**`) return exports2.GLOBSTAR;
         if (e8 === ``) return ``;
         let { nocase: n3, nocaseMagicOnly: r3, noext: i3 = false, dot: a3, normalize: o3 } = t3, s3 = this.#l, u3 = s3 && e8.includes(s3) ? void 0 : B2(e8, i3);
-        if (u3 !== void 0 && (!n3 || r3 || e8.toUpperCase() === e8.toLowerCase())) return this.#d(u3);
+        if (u3 !== void 0) {
+          let e9 = this.#d(u3);
+          if (!n3 || r3 || e9.toUpperCase() === e9.toLowerCase()) return e9;
+        }
         if (this.#c) return Q2;
         let d3 = this.#s.get(e8);
         return d3 || (i3 || ee2(e8), d3 = new c2.Matcher(e8, { nocase: n3, noext: i3, dot: a3, normalize: o3, ...s3 && { rangeMark: s3 } }), this.#s.set(e8, d3)), d3;
