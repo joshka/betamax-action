@@ -8,7 +8,7 @@ import { download } from "./download.js";
 import { execute } from "./process.js";
 
 // Renovate updates this along with action.yml and the README.
-export const DEFAULT_VERSION = "0.6.0";
+export const DEFAULT_VERSION = "0.7.1";
 
 export async function prepareBinary({
   root,

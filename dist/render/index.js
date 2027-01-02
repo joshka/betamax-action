@@ -95552,6 +95552,8 @@ import path6 from "node:path";
 
 // src/checksums.json
 var checksums_default = {
+  "0.7.1-aarch64-unknown-linux-gnu": "e6d9e1304a9f3848586b57980262331b9f1492bdaafb7b7dd9ace3d38059f20c",
+  "0.7.1-x86_64-unknown-linux-gnu": "cafab0af7769d188b778170426e4c912d72d0f52de220adb5a3132ff0dea6bb1",
   "0.6.0-aarch64-unknown-linux-gnu": "3b52e29299f71f7145a8fab677e27f7d0895fa0998daa84808d5f5188c0387cc",
   "0.6.0-x86_64-unknown-linux-gnu": "faed79e438d485ebd808733972c482769911fe59708738ff71a4ff7ad9e47328",
   "0.5.0-aarch64-unknown-linux-gnu": "fa610ad6f8cdeadfc8f843c9e7f23f4a6218618b8d8bad3f37d4ebc82d26b10a",
@@ -95657,7 +95659,7 @@ function execute(program, args, { cwd, input, log: log2, timeout = 12e4, grace =
 }
 
 // src/install.js
-var DEFAULT_VERSION = "0.6.0";
+var DEFAULT_VERSION = "0.7.1";
 async function prepareBinary({
   root,
   directory,

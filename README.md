@@ -13,8 +13,8 @@ rendering had write access. Rendering therefore runs in a read-only PR job witho
 Reporting runs separately on a fresh runner with trusted code and write access, without checking out
 or executing PR code.
 
-Both actions target GitHub.com and Ubuntu 24.04 GitHub-hosted runners, on x64 or ARM64. Use `@v4`
-for compatible updates or `@v4.0.0` for this release. For an immutable dependency, pin both actions
+Both actions target GitHub.com and Ubuntu 24.04 GitHub-hosted runners, on x64 or ARM64. Use `@v5`
+for compatible updates or `@v5.0.0` for this release. For an immutable dependency, pin both actions
 to the full commit SHA shown on the release page.
 
 - [Rendering inputs](#rendering-inputs) and [outputs](#rendering-outputs)
@@ -52,7 +52,7 @@ results to the PR comment.
 Rendering identifiers (`comment-key` and `variant`) contain 1–40 lowercase letters, digits or
 hyphens and begin with a letter or digit.
 
-The default Betamax release is 0.6.0.
+The default Betamax release is 0.7.1.
 
 Leave `version` and `sha256` unset to stay current: each action release then brings its own tested
 Betamax release and checksums. A new default that can change existing recordings gets a new major
@@ -129,7 +129,7 @@ jobs:
         with:
           persist-credentials: false
       # Install your application's toolchain and build it here.
-      - uses: joshka/betamax-action@v4
+      - uses: joshka/betamax-action@v5
         with:
           tapes: demos/**/*.tape
           formats: gif,png,webp
@@ -163,7 +163,7 @@ jobs:
       actions: read
       pull-requests: write
     steps:
-      - uses: joshka/betamax-action/report@v4
+      - uses: joshka/betamax-action/report@v5
         with:
           workflow: betamax.yml
 ```
@@ -240,7 +240,7 @@ all jobs refreshes every preview together.
 `binary` selects an executable built or installed before the render step:
 
 ```yaml
-- uses: joshka/betamax-action@v4
+- uses: joshka/betamax-action@v5
   with:
     binary: target/debug/betamax
     tapes: demos/**/*.tape
